@@ -236,7 +236,7 @@
         'Olá Fábio! Aprovei a Proposta Comercial 2027 para @dranataliaqueiroz + @institutonataliaqueiroz.',
         '',
         '• Formato: Ecossistema Completo (Produtora & Estratégia In-House — PJ)',
-        '• Investimento: R$ 3.000/mês (Ciclo inicial de 90 dias)',
+        '• Investimento: Sob consulta / Confidencial (Ciclo inicial de 90 dias)',
         `• Prioridade Semana 1: ${state.focus}`,
         `• Início / Briefing: ${startPref}`,
         `• Janelas de Visita (3×/sem): ${daysPref}`,
