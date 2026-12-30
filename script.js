@@ -301,7 +301,7 @@
 
       latestSummary = lines.join('\n');
       if (confirmationReceipt) confirmationReceipt.textContent = latestSummary;
-      if (whatsappConfirmLink) whatsappConfirmLink.href = 'https://wa.me/?text=' + encodeURIComponent(latestSummary);
+      if (whatsappConfirmLink) whatsappConfirmLink.href = 'https://wa.me/5562992172744?text=' + encodeURIComponent(latestSummary);
       if (stepForm && stepSuccess) {
         stepForm.hidden = true;
         stepSuccess.hidden = false;
