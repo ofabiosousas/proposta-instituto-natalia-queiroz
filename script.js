@@ -62,11 +62,28 @@
     mobileNav.querySelectorAll('a, button').forEach((el) => el.addEventListener('click', () => setMobileNav(false)));
   }
 
-  /* 4. Interactive Motus 3-Card Closing Deck State */
+  /* 4. Interactive Motus 3-Card Closing Deck & 2-Plan Selector State (Modo Portfólio) */
+  const planCatalog = {
+    essencial: {
+      name: 'Ecossistema Completo • PJ',
+      schedule: 'Seg • Qua • Sex (até 3h/dia)',
+      summaryLabel: 'Opção 01 — Ecossistema Completo (Seg, Qua e Sex • PJ)',
+      selectBtnDefault: 'Selecionar Opção 01 (3×/sem)',
+      selectBtnActive: '✓ Opção 01 Selecionada (3×/sem)',
+    },
+    acelerado: {
+      name: 'Ecossistema Acelerado • PJ',
+      schedule: 'Segunda a Sexta (3h–4h flexível PJ)',
+      summaryLabel: 'Opção 02 — Ecossistema Acelerado (Segunda a Sexta • 3h a 4h flexível PJ)',
+      selectBtnDefault: 'Selecionar Opção 02 (Seg a Sex)',
+      selectBtnActive: '✓ Opção 02 Selecionada (Seg a Sex)',
+    },
+  };
+
   const state = {
+    plan: 'essencial',
     focus: 'Rebranding 2027 & Marca Pessoal',
     start: 'Esta semana (início imediato)',
-    days: 'Seg • Qua • Sex',
   };
 
   const benefitData = {
@@ -108,12 +125,13 @@
     },
   };
 
+  const ticketPlanName = document.getElementById('ticketPlanName');
   const ticketFocus = document.getElementById('ticketFocus');
   const ticketStart = document.getElementById('ticketStart');
   const ticketDays = document.getElementById('ticketDays');
   const modalSummaryFocus = document.getElementById('modalSummaryFocus');
+  const modalPlanSelect = document.getElementById('modalPlanSelect');
   const modalStartSelect = document.getElementById('modalStartSelect');
-  const modalDaysSelect = document.getElementById('modalDaysSelect');
   const benefitPanel = document.getElementById('focusBenefitPanel');
   const benefitEyebrow = document.getElementById('benefitEyebrow');
   const benefitTitle = document.getElementById('benefitTitle');
@@ -141,12 +159,58 @@
   }
 
   function syncTicketUI() {
+    const activePlan = planCatalog[state.plan] || planCatalog.essencial;
+
+    if (ticketPlanName) ticketPlanName.textContent = activePlan.name;
     if (ticketFocus) ticketFocus.textContent = state.focus;
     if (ticketStart) ticketStart.textContent = state.start;
-    if (ticketDays) ticketDays.textContent = state.days;
+    if (ticketDays) ticketDays.textContent = activePlan.schedule;
     if (modalSummaryFocus) modalSummaryFocus.textContent = state.focus;
+    if (modalPlanSelect) modalPlanSelect.value = state.plan;
     if (modalStartSelect) modalStartSelect.value = state.start;
-    if (modalDaysSelect) modalDaysSelect.value = state.days;
+
+    document.querySelectorAll('[data-plan-option]').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.getAttribute('data-plan-option') === state.plan);
+    });
+
+    document.querySelectorAll('[data-plan-card]').forEach((card) => {
+      const cardPlan = card.getAttribute('data-plan-card');
+      const isSelected = cardPlan === state.plan;
+      card.classList.toggle('is-selected-plan', isSelected);
+      const actionBtn = card.querySelector('[data-select-plan]');
+      const meta = planCatalog[cardPlan];
+      if (actionBtn && meta) {
+        actionBtn.textContent = isSelected ? meta.selectBtnActive : meta.selectBtnDefault;
+      }
+    });
+  }
+
+  function setPlan(planKey, scrollToClosing) {
+    if (!planCatalog[planKey]) return;
+    state.plan = planKey;
+    syncTicketUI();
+    if (scrollToClosing) {
+      const closingSec = document.getElementById('proximos-passos');
+      if (closingSec) closingSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  document.querySelectorAll('[data-select-plan]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setPlan(btn.getAttribute('data-select-plan'), true);
+    });
+  });
+
+  document.querySelectorAll('[data-plan-option]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setPlan(btn.getAttribute('data-plan-option'), false);
+    });
+  });
+
+  if (modalPlanSelect) {
+    modalPlanSelect.addEventListener('change', () => {
+      setPlan(modalPlanSelect.value, false);
+    });
   }
 
   document.querySelectorAll('[data-focus-option]').forEach((btn) => {
@@ -164,15 +228,6 @@
       document.querySelectorAll('[data-start-option]').forEach((b) => b.classList.remove('is-selected'));
       btn.classList.add('is-selected');
       state.start = btn.getAttribute('data-start-option') || state.start;
-      syncTicketUI();
-    });
-  });
-
-  document.querySelectorAll('[data-days-option]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-days-option]').forEach((b) => b.classList.remove('is-selected'));
-      btn.classList.add('is-selected');
-      state.days = btn.getAttribute('data-days-option') || state.days;
       syncTicketUI();
     });
   });
@@ -227,19 +282,19 @@
     approvalForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const fd = new FormData(approvalForm);
+      const chosenPlanKey = (fd.get('planOption') || state.plan).toString();
+      const chosenPlan = planCatalog[chosenPlanKey] || planCatalog.essencial;
       const startPref = fd.get('startPreference') || state.start;
-      const daysPref = fd.get('schedulePreference') || state.days;
       const notes = (fd.get('clientNotes') || '').toString().trim();
       const dateStr = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
 
       const lines = [
         'Olá Fábio! Aprovei a Proposta Comercial 2027 para @dranataliaqueiroz + @institutonataliaqueiroz.',
         '',
-        '• Formato: Ecossistema Completo (Produtora & Estratégia In-House — PJ)',
+        `• Modalidade: ${chosenPlan.summaryLabel}`,
         '• Investimento: Sob consulta / Confidencial (Ciclo inicial de 90 dias)',
         `• Prioridade Semana 1: ${state.focus}`,
         `• Início / Briefing: ${startPref}`,
-        `• Janelas de Visita (3×/sem): ${daysPref}`,
       ];
       if (notes) lines.push(`• Observações: ${notes}`);
       lines.push(`• Data do aceite: ${dateStr}`);
